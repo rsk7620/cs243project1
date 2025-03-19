@@ -15,23 +15,44 @@
 #define NEWLINE 'n' //< character to represent newline preference
 #define ENDLINE 'e' //< character to represent endline preference
 #define EMPTY '.' //< character to represent vacant cell
-
-typedef struct grid {
+#define E_USAGE \
+    "usage:\n"\
+    "brace-topia [-h] [-t N] [-c N] [-d dim] [-s %%str] [-v %%vac] [-e %%end]"
+    //< usage message when an argument error occurs
+#define H_USAGE \
+    "usage:\n"\
+    "brace-topia [-h] [-t N] [-c N] [-d dim] [-s %%str] [-v %%vac] [-e %%end]\n"\
+    "Option      Default   Example   Description\n"\
+    "'-h'        NA        -h        print this usage message.\n"\
+    "'-t N'      900000    -t 5000   microseconds cycle delay.\n"\
+    "'-c N'      NA        -c4       count cycle maximum value.\n"\
+    "'-d dim'    15        -d 7      width and height dimension.\n"\
+    "'-s %%str'   50        -s 30     strength of preference.\n"\
+    "'-v %%vac'   20        -v30      percent vacancies.\n"\
+    "'-e %%endl'  60        -e75      percent Endline braces. Others want Newline.\n"
+    //<usage message when -h is passed
+typedef struct city {
     char **grid;
     int dim;
-} grid_t
+} city_t;
 
-///initialize the grid struct
+///initialize the city struct
 ///@param dimensions the dimensions of the grid
 ///@return the pointer to the grid made 
-grid_t * grid_init(int dimensions);
+city_t * city_init(int dimensions);
 
-///print the grid
-///@param gp pointer to the grid to be printed
-///@return none
-void grid_display(grid_t * gp);
 
-///free the grid
-///@param gp pointer to the grid to be freed
+///@param cp pointer to the city to be printed
 ///@return none
-void grid_free(grid_t * gp); 
+void city_print(city_t * cp);
+
+///displays the city using cursor control
+///@param cp the pointer of the city to be displayed
+void city_cursor_display(city_t * cp);
+
+///free the city
+///@param cp pointer to the city to be freed
+///@return none
+void city_free(city_t * cp);
+
+#endif
