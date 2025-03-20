@@ -4,10 +4,12 @@
 //
 // @author: Ryan Kong (rsk7620@rit.edu)
 
+#define _DEFAULT_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
 #include <getopt.h>
 #include <string.h>
+#include <unistd.h>
 #include "brace-topia.h"
 #include "display.h"
 
@@ -35,57 +37,48 @@ float calculate_happiness(city_t * cp, int row, int col) {
 
     //check top row
     if (t != -1) {
-        if (cp->grid[row][t] != '.') {
-            nummatches += (subject == cp->grid[row][t]);
-            numneighbors++;
-        }
+        nummatches += (subject == cp->grid[row][t]);
+        numneighbors += (cp->grid[row][t] != EMPTY);        
     }
     //check bottom row
     if (b != cp->dim) {
-        if (cp->grid[row][b] != '.') {
-            nummatches += (subject == cp->grid[row][b]);
-            numneighbors++;
-        }
+        nummatches += (subject == cp->grid[row][b]);
+        numneighbors += (cp->grid[row][t] != EMPTY);
     }
     //check left
     if (l != -1) {
-        if (cp->grid[l][col] != '.') {
-            nummatches += (subject == cp->grid[l][col]);
-            numneighbors++;
-        }
+        nummatches += (subject == cp->grid[l][col]);
+        numneighbors += (cp->grid[l][col] != EMPTY);;
     }
     //check right
     if (r != cp->dim) {
-        if (cp->grid[r][col] != '.') {
-            nummatches += (subject == cp->grid[r][col]);
-            numneighbors++;
-        }
+        nummatches += (subject == cp->grid[r][col]);
+        numneighbors += (cp->grid[r][col] != EMPTY);
     }
     //top-left
     if (t != -1 && l != -1) {
-        if (cp->grid[l][t] != '.') {
-            nummatches += (subject == cp->grid[l][t]);
-            numneighbors++;
-        }
+        nummatches += (subject == cp->grid[l][t]);
+        numneighbors += (cp->grid[l][t] != EMPTY);
     }
     //top-right
     if (t != -1 && r != cp->dim) {
-        if (cp->grid[r][t] != '.') {
-            nummatches += (subject == cp->grid[r][t]);
-            numneighbors++;
-        }
+        nummatches += (subject == cp->grid[r][t]);
+        numneighbors += (cp->grid[r][t] != EMPTY);
     }
     //bottom-left
     if (b != cp->dim && l != -1) {
-        if (cp->grid[l][b] != ',') {
-            nummatches += (subject == cp->grid[l][b]);
-            numneighbors++;
-        }
+        nummatches += (subject == cp->grid[l][b]);
+        numneighbors += (cp->grid[l][b] != EMPTY);
+    }
+    //bottom-right
+    if (b != cp->dim && r != cp->dim) {
+        nummatches += (subject == cp->grid[r][b]);
+        numneighbors += (cp->grid[r][b] != EMPTY);
     }
     if (numneighbors == 0) {
         return 1.0;
     }
-    return nummatches / numneighbors;
+    return (float)nummatches / numneighbors;
 }
 float total_happiness(city_t * cp) {
     float total_h = 0;
@@ -101,39 +94,47 @@ float total_happiness(city_t * cp) {
     return total_h/total_c;
 
 }
-int city_rules(city_t * cp){
+int city_rules(city_t *cp) {
     int movecount = 0;
     char newcity[cp->dim][cp->dim];
+
+    // Initialize newcity with the current state
+    for (int row = 0; row < cp->dim; row++) {
+        for (int col = 0; col < cp->dim; col++) {
+            newcity[row][col] = cp->grid[row][col];
+        }
+    }
+
+    // Iterate through the grid, moving unhappy agents
     for (int row = 0; row < cp->dim; row++) {
         for (int col = 0; col < cp->dim; col++) {
             char test = cp->grid[row][col];
             if (test != EMPTY) {
-                //checks if happiness req is met
                 if (calculate_happiness(cp, row, col) < cp->sop) {
-                    //my movement method
+                    // Find a vacant spot to move the agent to
                     for (int newr = 0; newr < cp->dim; newr++) {
                         for (int newc = 0; newc < cp->dim; newc++) {
-                            if (cp->grid[newr][newc] == EMPTY) {
+                            if (newcity[newr][newc] == EMPTY && cp->grid[newr][newc] == EMPTY) {
                                 newcity[newr][newc] = test;
+                                newcity[row][col] = EMPTY;
                                 movecount++;
+                                goto moved_label; // Move only once per cell
                             }
                         }
                     }
-                } else {
-                    newcity[row][col] = test;
+                    moved_label:;
                 }
             }
         }
     }
+
+    // Update the grid with the new positions
     for (int row = 0; row < cp->dim; row++) {
         for (int col = 0; col < cp->dim; col++) {
-            if (newcity[row][col] == ENDLINE || newcity[row][col] == NEWLINE) {
-                cp->grid[row][col] = newcity[row][col];
-            } else {
-                cp->grid[row][col] = EMPTY;
-            }
+            cp->grid[row][col] = newcity[row][col];
         }
     }
+
     return movecount;
 }
 
@@ -147,6 +148,21 @@ void city_print(city_t * cp) {
 }
 
 void city_display(city_t * cp) {
+    clear();
+    for (int row = 0; row < cp->dim; row++) {
+        for (int col = 0; col < cp->dim; col++) {
+            set_cur_pos(row, col);
+            put(cp->grid[row][col]);
+        }
+    }
+}
+void city_free(city_t * cp) {
+    for (int i = 0; i < cp->dim; i++) {
+        free(cp->grid[i]);
+    }
+    free(cp->grid);
+    free(cp);
+
 }
 int main(int argc, char * argv[]) {
     int opt;
@@ -169,7 +185,7 @@ int main(int argc, char * argv[]) {
                 exit(EXIT_FAILURE);
              case 'h':
                 fprintf(stderr, H_USAGE);
-                return 0;
+                exit(EXIT_SUCCESS);
              case 't':
                 test = strtol(optarg, NULL, 10);
                 if (test <= 0) {
@@ -210,7 +226,7 @@ int main(int argc, char * argv[]) {
                     fprintf(stderr, E_USAGE);
                     exit(EXIT_FAILURE + 1);
                 }
-                strength = test / 100;
+                strength = (float)test / 100;
                 break;
              case 'v':
                 test = strtol(optarg, NULL, 10);
@@ -223,7 +239,7 @@ int main(int argc, char * argv[]) {
                     fprintf(stderr, E_USAGE);
                     exit(EXIT_FAILURE + 1);
                 }
-                pvacancies = test / 100;
+                pvacancies = (float)test / 100;
                 break;
              case 'e':
                 test = strtol(optarg, NULL, 10);
@@ -236,7 +252,7 @@ int main(int argc, char * argv[]) {
                     fprintf(stderr, E_USAGE);
                     exit(EXIT_FAILURE + 1);
                 }
-                pendline = test / 100;
+                pendline = (float)test / 100;
                 break;
         }
     }
@@ -273,6 +289,23 @@ int main(int argc, char * argv[]) {
     }
     city_print(c);
     printf(STAT_MSG, 0, 0, total_happiness(c), c->dim, strength * 100, pvacancies * 100, pendline * 100);
+    int moves;
+    if (cycles != -1) {
+        for (int i = 1; i <= cycles; i++) {
+            moves = city_rules(c);
+            city_print(c);
+            printf(STAT_MSG, i, moves, total_happiness(c), c->dim, strength * 100, pvacancies * 100, pendline * 100);
+        }
+    } else {
+        int count = 0;
+        while (1) {
+            count += 1;
+            moves = city_rules(c);
+            city_display(c);
+            printf(STAT_MSG, count, moves, total_happiness(c), c->dim, strength * 100, pvacancies * 100, pendline * 100);
+            usleep(delay);
+        }    
+    }
     free(c);
-     
+    exit(EXIT_SUCCESS);
 }
