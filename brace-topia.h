@@ -9,9 +9,9 @@
 
 #define DEFAULT_DELAY 900000 //< Default delay in microseconds
 #define DEFAULT_DIM 15 //< Default grid dimensions
-#define DEFAULT_STR 50 //< Default strength of preference
-#define DEFAULT_VAC 20 //< Default proportion of vacancies
-#define DEFAULT_ENDL 60 //< Default proportion of endline preferences
+#define DEFAULT_STR 0.50 //< Default strength of preference
+#define DEFAULT_VAC 0.20 //< Default proportion of vacancies
+#define DEFAULT_ENDL 0.60 //< Default proportion of endline preferences
 #define NEWLINE 'n' //< character to represent newline preference
 #define ENDLINE 'e' //< character to represent endline preference
 #define EMPTY '.' //< character to represent vacant cell
@@ -30,16 +30,23 @@
     "'-s %%str'   50        -s 30     strength of preference.\n"\
     "'-v %%vac'   20        -v30      percent vacancies.\n"\
     "'-e %%endl'  60        -e75      percent Endline braces. Others want Newline.\n"
+#define STAT_MSG \
+    "cycle: %d\n"\
+    "moves this cycle: %d\n"\
+    "teams' \"happiness\": %f\n"\
+    "dim: %d, %%strength of preference:  %3.0f%%, %%vacancy:  %3.0f%%, %%end:  %3.0f%%\n"\
+    "Use Control-C to quit."
     //<usage message when -h is passed
 typedef struct city {
     char **grid;
     int dim;
+    float sop;
 } city_t;
 
 ///initialize the city struct
 ///@param dimensions the dimensions of the grid
 ///@return the pointer to the grid made 
-city_t * city_init(int dimensions);
+city_t * city_init(int dimensions, float strength);
 
 
 ///@param cp pointer to the city to be printed
@@ -54,5 +61,13 @@ void city_cursor_display(city_t * cp);
 ///@param cp pointer to the city to be freed
 ///@return none
 void city_free(city_t * cp);
+
+///calculate happiness at a spot of the grid
+///happiness is calculated by the number of matching neighbors divided by the number of non-vacant neighbors
+///@param cp pointer of the city
+///@param row the row location of the spot
+///@param col the column location of the spot
+///@return the happiness measure of the spot
+float calculate_happiness(city_t * cp, int row, int col);
 
 #endif
