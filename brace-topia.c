@@ -183,11 +183,7 @@ int main(int argc, char * argv[]) {
     while ( (opt = getopt( argc, argv, "ht:c:d:s:v:e:") ) != -1 ) {
         switch (opt) {
             case '?':
-                if (strchr("htcdsve", optopt) != NULL) {
-                    fprintf(stderr, "brace-topia: option requires an argument -- '%c'\n", optopt);
-                } else {
-                    fprintf(stderr, "brace-topia: invalid option -- '%c'\n", optopt);
-                }
+                fprintf(stderr, E_USAGE);
                 exit(EXIT_FAILURE);
              case 'h':
                 fprintf(stderr, H_USAGE);
