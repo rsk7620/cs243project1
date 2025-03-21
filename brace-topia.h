@@ -31,7 +31,7 @@
     "'-v %%vac'   20        -v30      percent vacancies.\n"\
     "'-e %%endl'  60        -e75      percent Endline braces. Others want Newline.\n"
 #define STAT_MSG \
-    "cycle: %d\n"\
+    "cycle: %d           \n"\
     "moves this cycle: %d\n"\
     "teams' \"happiness\": %.4f\n"\
     "dim: %d, %%strength of preference:  %3.0f%%, %%vacancy:  %3.0f%%, %%end:  %3.0f%%\n"\

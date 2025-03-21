@@ -12,7 +12,7 @@
 #include <unistd.h>
 #include "brace-topia.h"
 #include "display.h"
-
+//initializes a city and allocates using malloc()
 city_t * city_init(int dimensions, float strength) {
     city_t * c = NULL;
     c = malloc(sizeof(city_t));
@@ -80,6 +80,7 @@ float calculate_happiness(city_t * cp, int row, int col) {
     }
     return (float)nummatches / numneighbors;
 }
+//calculates total happiness across city
 float total_happiness(city_t * cp) {
     float total_h = 0;
     int total_c = 0;
@@ -94,6 +95,7 @@ float total_happiness(city_t * cp) {
     return total_h/total_c;
 
 }
+//checks and appropiately moves cells in the grid
 int city_rules(city_t *cp) {
     int movecount = 0;
     char newcity[cp->dim][cp->dim];
@@ -137,7 +139,7 @@ int city_rules(city_t *cp) {
 
     return movecount;
 }
-
+//prints the city using the standard printf
 void city_print(city_t * cp) {
     for (int row = 0; row < cp->dim; row++) {
         for (int col = 0; col < cp->dim; col++) {
@@ -146,16 +148,19 @@ void city_print(city_t * cp) {
         printf("\n");
     }
 }
-
+//uses cursor control to display the grid
 void city_display(city_t * cp) {
     clear();
+    usleep(1);
     for (int row = 0; row < cp->dim; row++) {
         for (int col = 0; col < cp->dim; col++) {
             set_cur_pos(row, col);
             put(cp->grid[row][col]);
         }
     }
+    set_cur_pos(cp->dim, 0);
 }
+//frees a city
 void city_free(city_t * cp) {
     for (int i = 0; i < cp->dim; i++) {
         free(cp->grid[i]);
@@ -164,6 +169,7 @@ void city_free(city_t * cp) {
     free(cp);
 
 }
+//main function for handling args, and running the infinite or finite loop sequences. Also gives the grid random initial values.
 int main(int argc, char * argv[]) {
     int opt;
     int test;
@@ -258,26 +264,28 @@ int main(int argc, char * argv[]) {
     }
     city_t * c = city_init(dim, strength);
     c->sop = strength;
-    int numvac = 0;
-    int numendl = 0;
     int maxvac = (dim * dim) * pvacancies;
     int maxendl = (dim * dim - maxvac) * pendline;
     int randrow;
     int randcol;
+    int numvac = 0;
+    int numend = 0;
+    //randomly assign vacant locations
     while (numvac < maxvac) {
         randrow = rand() % dim;
         randcol = rand() % dim;
         if (c->grid[randrow][randcol] != EMPTY) {
             c->grid[randrow][randcol] = EMPTY;
-            numvac++; 
+            numvac++;
         }
     }
-    while (numendl < maxendl) {
+    //randomly assign endline locations
+    while (numend < maxendl) {
         randrow = rand() % dim;
         randcol = rand() % dim;
         if (c->grid[randrow][randcol] != EMPTY && c->grid[randrow][randcol] != ENDLINE) {
             c->grid[randrow][randcol] = ENDLINE;
-            numendl++;
+            numend++;
         }
     }
     for (int row = 0; row < dim; row++) {
